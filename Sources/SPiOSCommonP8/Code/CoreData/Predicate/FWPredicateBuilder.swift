@@ -12,7 +12,7 @@ public protocol EntityKey {
 }
 
 public protocol EntityKeysProvider {
-    associatedtype Key: RawRepresentable & EntityKey where Key.RawValue == String
+    associatedtype EntityKeys: RawRepresentable & EntityKey where EntityKeys.RawValue == String
 }
 
 /// A predicate builder designed to support three predicate-building approaches:
@@ -146,7 +146,7 @@ public extension FWPredicateBuilder where Root: EntityKeysProvider {
     @discardableResult
     func q(
         not: Bool = false,
-        _ key: Root.Key,
+        _ key: Root.EntityKeys,
         _ operator: CP.Operator,
         _ value: Any?,
         options: CP.Options = [],
@@ -172,7 +172,7 @@ private final class DemoUser: NSManagedObject, EntityKeysProvider {
     @NSManaged var age: Int
     @NSManaged var isStudent: Bool
 
-    enum Key: String, CaseIterable, EntityKey {
+    enum EntityKeys: String, CaseIterable, EntityKey {
         case name
         case age
         case isStudent
