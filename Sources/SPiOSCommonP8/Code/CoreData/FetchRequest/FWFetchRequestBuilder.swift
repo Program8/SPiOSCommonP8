@@ -12,7 +12,8 @@ import Foundation
 /// conforming to `EntityKeysProvider`.
 public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvider> {
 
-    private let entityName: String
+    private let fetchRequest: NSFetchRequest<Root>
+
     private var predicate: NSPredicate?
     private var sortDescriptors: [NSSortDescriptor] = []
     private var fetchLimit: Int?
@@ -24,11 +25,18 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvi
     private var resultType: NSFetchRequestResultType?
 
     public init(entityName: String) {
-        self.entityName = entityName
+        self.fetchRequest = NSFetchRequest<Root>(entityName: entityName)
     }
 
-    public convenience init(entity: Root.Type) {
-        self.init(entityName: String(describing: entity))
+    /// Initializes the builder with a raw fetch request auto-generated for the core data  entity,
+    /// for example:
+    /// ```swift
+    /// @nonobjc public class func fetchRequest() -> NSFetchRequest<CoreDataEntity> {
+    ///     return NSFetchRequest<CoreDataEntity>(entityName: "CoreDataEntity")
+    /// }
+    /// ```
+    public init(fetchRequest: NSFetchRequest<Root>) {
+        self.fetchRequest = fetchRequest
     }
 
     /// Resets all configured fetch options back to their defaults so the builder
@@ -119,34 +127,23 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvi
 
     // MARK: - Build
 
-    /// Builds and returns a configured `NSFetchRequest<Root>`.
+    /// Applies the configured options onto the underlying `NSFetchRequest<Root>` and returns it.
     public func build() -> NSFetchRequest<Root> {
-        let request = NSFetchRequest<Root>(entityName: entityName)
-        request.predicate = predicate
-        if !sortDescriptors.isEmpty {
-            request.sortDescriptors = sortDescriptors
-        }
-        if let fetchLimit {
-            request.fetchLimit = fetchLimit
-        }
-        if let fetchOffset {
-            request.fetchOffset = fetchOffset
-        }
-        if let fetchBatchSize {
-            request.fetchBatchSize = fetchBatchSize
-        }
+        fetchRequest.predicate = predicate
+        fetchRequest.sortDescriptors = sortDescriptors.isEmpty ? nil : sortDescriptors
+        fetchRequest.fetchLimit = fetchLimit ?? 0
+        fetchRequest.fetchOffset = fetchOffset ?? 0
+        fetchRequest.fetchBatchSize = fetchBatchSize ?? 0
         if let returnsObjectsAsFaults {
-            request.returnsObjectsAsFaults = returnsObjectsAsFaults
+            fetchRequest.returnsObjectsAsFaults = returnsObjectsAsFaults
         }
         if let includesPendingChanges {
-            request.includesPendingChanges = includesPendingChanges
+            fetchRequest.includesPendingChanges = includesPendingChanges
         }
-        if let relationshipKeyPathsForPrefetching {
-            request.relationshipKeyPathsForPrefetching = relationshipKeyPathsForPrefetching
-        }
+        fetchRequest.relationshipKeyPathsForPrefetching = relationshipKeyPathsForPrefetching
         if let resultType {
-            request.resultType = resultType
+            fetchRequest.resultType = resultType
         }
-        return request
+        return fetchRequest
     }
 }
