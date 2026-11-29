@@ -53,11 +53,11 @@ public enum FWSortSelector {
 }
 
 /// A fluent sort descriptor builder for Core Data fetch requests and KVC-compatible
-/// collections, aligned with `FWPredicateBuilder`[cite: 4].
+/// collections, aligned with `FWPredicateBuilder`.
 ///
 /// - Parameter Root: The Core Data entity class (`NSManagedObject` subclass) that
 ///   conforms to `EntityKeysProvider` so attribute references are type-checked via
-///   `Root.EntityKeys` rather than raw `String` keys[cite: 4].
+///   `Root.EntityKeys` rather than raw `String` keys.
 public final class FWSortDescriptorBuilder<Root: NSManagedObject & EntityKeysProvider> {
 
     private var sortDescriptors: [NSSortDescriptor] = []
@@ -74,23 +74,9 @@ public final class FWSortDescriptorBuilder<Root: NSManagedObject & EntityKeysPro
         return self
     }
 
-    /// Appends a single `NSSortDescriptor`.
-    @discardableResult
-    public func add(_ descriptor: NSSortDescriptor) -> Self {
-        sortDescriptors.append(descriptor)
-        return self
-    }
-
-    /// Appends multiple `NSSortDescriptor` instances.
+    /// Appends an array of existing `NSSortDescriptor` instances.
     @discardableResult
     public func add(_ descriptors: [NSSortDescriptor]) -> Self {
-        sortDescriptors.append(contentsOf: descriptors)
-        return self
-    }
-
-    /// Appends variadic `NSSortDescriptor` instances.
-    @discardableResult
-    public func add(_ descriptors: NSSortDescriptor...) -> Self {
         sortDescriptors.append(contentsOf: descriptors)
         return self
     }
@@ -168,17 +154,15 @@ extension FWSortDescriptorBuilder: Demoable {
     public func demo() {
         let builder = FWSortDescriptorBuilder<DemoSortUser>()
 
-        // Single & multi-key via typed keys + direction + selector
         let descriptors = builder
             .reset()
             .add(.name, direction: .ascending, selector: .localizedStandard)
             .add(.age, direction: .descending, selector: .default)
             .build()
 
-        // Single or multiple NSSortDescriptor passed to `add`
         let extraDesc = NSSortDescriptor(key: DemoSortUser.EntityKeys.name.keyPath, ascending: false)
         let combined = FWSortDescriptorBuilder<DemoSortUser>()
-            .add(extraDesc)
+            .add([extraDesc])
             .add(descriptors)
             .build()
 
