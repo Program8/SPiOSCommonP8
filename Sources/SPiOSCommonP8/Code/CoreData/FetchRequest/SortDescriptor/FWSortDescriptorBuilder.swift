@@ -58,7 +58,7 @@ public enum FWSortSelector {
 /// - Parameter Root: The Core Data entity class (`NSManagedObject` subclass) that
 ///   conforms to `EntityKeysProvider` so attribute references are type-checked via
 ///   `Root.EntityKeys` rather than raw `String` keys.
-public final class FWSortDescriptorBuilder<Root: NSManagedObject & EntityKeysProvider> {
+public final class FWSortDescriptorBuilder<Root: NSManagedObject & FWEntityKeysProvider> {
 
     private var sortDescriptors: [NSSortDescriptor] = []
 
@@ -84,7 +84,7 @@ public final class FWSortDescriptorBuilder<Root: NSManagedObject & EntityKeysPro
     /// Appends a sort descriptor for a typed entity key using `FWSortDirection` and `FWSortSelector`.
     @discardableResult
     public func add(
-        _ key: Root.EntityKeys,
+        _ key: Root.FWEntityKeys,
         direction: FWSortDirection = .ascending,
         selector: FWSortSelector = .default
     ) -> Self {
@@ -101,7 +101,7 @@ public final class FWSortDescriptorBuilder<Root: NSManagedObject & EntityKeysPro
     /// Appends a sort descriptor for a typed entity key backed by a custom comparison closure.
     @discardableResult
     public func add(
-        _ key: Root.EntityKeys,
+        _ key: Root.FWEntityKeys,
         direction: FWSortDirection = .ascending,
         comparator cmptr: @escaping Comparator
     ) -> Self {
@@ -133,11 +133,11 @@ public final class FWSortDescriptorBuilder<Root: NSManagedObject & EntityKeysPro
 // MARK: - Ext 1 - Demo
 //══════════════════════════════════════
 
-private final class DemoSortUser: NSManagedObject, EntityKeysProvider {
+private final class DemoSortUser: NSManagedObject, FWEntityKeysProvider {
     @NSManaged var name: String
     @NSManaged var age: Int
 
-    enum EntityKeys: String, CaseIterable, EntityKey {
+    enum FWEntityKeys: String, CaseIterable, FWEntityKey {
         case name
         case age
 
@@ -160,7 +160,7 @@ extension FWSortDescriptorBuilder: Demoable {
             .add(.age, direction: .descending, selector: .default)
             .build()
 
-        let extraDesc = NSSortDescriptor(key: DemoSortUser.EntityKeys.name.keyPath, ascending: false)
+        let extraDesc = NSSortDescriptor(key: DemoSortUser.FWEntityKeys.name.keyPath, ascending: false)
         let combined = FWSortDescriptorBuilder<DemoSortUser>()
             .add([extraDesc])
             .add(descriptors)

@@ -7,13 +7,6 @@
 
 import CoreData
 
-public protocol EntityKey {
-    var keyPath: String { get }
-}
-
-public protocol EntityKeysProvider {
-    associatedtype EntityKeys: RawRepresentable & EntityKey where EntityKeys.RawValue == String
-}
 
 /// A predicate builder designed to support three predicate-building approaches:
 /// 1. **Format strings** (`NSPredicate(format:_:)` with `%K` and `%@`) — implemented first.
@@ -23,7 +16,7 @@ public protocol EntityKeysProvider {
 /// - Parameter Root: The Core Data entity class (`NSManagedObject` subclass) that
 ///   conforms to `EntityKeysProvider` so attribute references are type-checked via
 ///   `Root.EntityKeys` rather than raw `String` keys.
-public final class FWPredicateBuilder<Root: NSManagedObject & EntityKeysProvider> {
+public final class FWPredicateBuilder<Root: NSManagedObject & FWEntityKeysProvider> {
 
     /// Shorthand alias for `NSComparisonPredicate`.
     public typealias CP = NSComparisonPredicate
@@ -57,7 +50,7 @@ public final class FWPredicateBuilder<Root: NSManagedObject & EntityKeysProvider
     @discardableResult
     public func q(
         not: Bool = false,
-        _ key: Root.EntityKeys,
+        _ key: Root.FWEntityKeys,
         _ operator: CP.Operator,
         _ value: Any?,
         options: CP.Options = [],
@@ -137,12 +130,12 @@ public extension FWPredicateBuilder {
 // MARK: - Ext 2 - Demo
 //══════════════════════════════════════
 
-private final class DemoUser: NSManagedObject, EntityKeysProvider {
+private final class DemoUser: NSManagedObject, FWEntityKeysProvider {
     @NSManaged var name: String
     @NSManaged var age: Int
     @NSManaged var isStudent: Bool
 
-    enum EntityKeys: String, CaseIterable, EntityKey {
+    enum FWEntityKeys: String, CaseIterable, FWEntityKey {
         case name
         case age
         case isStudent

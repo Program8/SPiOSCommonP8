@@ -8,9 +8,17 @@
 import CoreData
 import Foundation
 
+public protocol FWEntityKey {
+    var keyPath: String { get }
+}
+
+public protocol FWEntityKeysProvider {
+    associatedtype FWEntityKeys: RawRepresentable & FWEntityKey where FWEntityKeys.RawValue == String
+}
+
 /// A fluent builder for constructing `NSFetchRequest` instances for Core Data entities
 /// conforming to `EntityKeysProvider`.
-public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvider> {
+public final class FWFetchRequestBuilder<Root: NSManagedObject & FWEntityKeysProvider> {
 
     private let fetchRequest: NSFetchRequest<Root>
 
@@ -114,7 +122,7 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvi
     }
 
     @discardableResult
-    public func prefetchingRelationships(_ keys: [Root.EntityKeys]?) -> Self {
+    public func prefetchingRelationships(_ keys: [Root.FWEntityKeys]?) -> Self {
         self.relationshipKeyPathsForPrefetching = keys?.map(\.keyPath)
         return self
     }
