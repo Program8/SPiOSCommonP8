@@ -8,16 +8,57 @@
 import CoreData
 import Foundation
 
+/// Sort direction passed to `FWSortDescriptorBuilder` methods.
+public enum FWSortDirection {
+    case ascending
+    case descending
+
+    public var isAscending: Bool {
+        switch self {
+        case .ascending:
+            return true
+        case .descending:
+            return false
+        }
+    }
+}
+
+/// String/object comparison selector options for `NSSortDescriptor`.
+public enum FWSortSelector {
+    /// No custom selector (`nil`): uses the attribute's default comparison (`compare:`).
+    /// For strings, default comparison is case-sensitive and diacritic-sensitive,
+    /// and uppercase letters come before lowercase letters.
+    case `default`
+
+    /// Case-insensitive comparison (`#selector(NSString.caseInsensitiveCompare(_:))`):
+    /// ignores uppercase vs. lowercase differences (`A` vs `a`), while keeping
+    /// diacritic/accent distinctions.
+    case caseInsensitive
+
+    /// Localized standard comparison (`#selector(NSString.localizedStandardCompare(_:))`):
+    /// user-locale-aware, case-insensitive, and natural/diacritic-friendly ordering
+    /// (similar to Finder sorting).
+    case localizedStandard
+
+    public var selector: Selector? {
+        switch self {
+        case .default:
+            return nil
+        case .caseInsensitive:
+            return #selector(NSString.caseInsensitiveCompare(_:))
+        case .localizedStandard:
+            return #selector(NSString.localizedStandardCompare(_:))
+        }
+    }
+}
+
 /// A fluent sort descriptor builder for Core Data fetch requests and KVC-compatible
-/// collections, aligned with `FWPredicateBuilder`.
+/// collections, aligned with `FWPredicateBuilder`[cite: 4].
 ///
 /// - Parameter Root: The Core Data entity class (`NSManagedObject` subclass) that
 ///   conforms to `EntityKeysProvider` so attribute references are type-checked via
 ///   `Root.EntityKeys` rather than raw `String` keys[cite: 4].
 public final class FWSortDescriptorBuilder<Root: NSManagedObject & EntityKeysProvider> {
-
-    /// Shorthand alias for `NSSortDescriptor`.
-    public typealias SD = NSSortDescriptor
 
     private var sortDescriptors: [NSSortDescriptor] = []
 
@@ -33,63 +74,56 @@ public final class FWSortDescriptorBuilder<Root: NSManagedObject & EntityKeysPro
         return self
     }
 
-    /// Appends a sort descriptor using the attribute's default comparison selector.
-    @discardableResult
-    public func sort(_ key: Root.EntityKeys, ascending: Bool = true) -> Self {
-        sortDescriptors.append(SD(key: key.keyPath, ascending: ascending))
-        return self
-    }
-
-    /// Appends a sort descriptor with a custom Objective-C comparison selector.
-    @discardableResult
-    public func sort(
-        _ key: Root.EntityKeys,
-        ascending: Bool = true,
-        selector: Selector?
-    ) -> Self {
-        sortDescriptors.append(SD(key: key.keyPath, ascending: ascending, selector: selector))
-        return self
-    }
-
-    /// Appends a sort descriptor backed by a custom comparison closure.
-    @discardableResult
-    public func sort(
-        _ key: Root.EntityKeys,
-        ascending: Bool = true,
-        comparator cmptr: @escaping Comparator
-    ) -> Self {
-        sortDescriptors.append(SD(key: key.keyPath, ascending: ascending, comparator: cmptr))
-        return self
-    }
-
-    /// Appends an existing `NSSortDescriptor` directly.
+    /// Appends a single `NSSortDescriptor`.
     @discardableResult
     public func add(_ descriptor: NSSortDescriptor) -> Self {
         sortDescriptors.append(descriptor)
         return self
     }
 
-    /// Appends a case-insensitive string sort (`caseInsensitiveCompare:`).
+    /// Appends multiple `NSSortDescriptor` instances.
     @discardableResult
-    public func sortCaseInsensitive(_ key: Root.EntityKeys, ascending: Bool = true) -> Self {
+    public func add(_ descriptors: [NSSortDescriptor]) -> Self {
+        sortDescriptors.append(contentsOf: descriptors)
+        return self
+    }
+
+    /// Appends variadic `NSSortDescriptor` instances.
+    @discardableResult
+    public func add(_ descriptors: NSSortDescriptor...) -> Self {
+        sortDescriptors.append(contentsOf: descriptors)
+        return self
+    }
+
+    /// Appends a sort descriptor for a typed entity key using `FWSortDirection` and `FWSortSelector`.
+    @discardableResult
+    public func add(
+        _ key: Root.EntityKeys,
+        direction: FWSortDirection = .ascending,
+        selector: FWSortSelector = .default
+    ) -> Self {
         sortDescriptors.append(
-            SD(
+            NSSortDescriptor(
                 key: key.keyPath,
-                ascending: ascending,
-                selector: #selector(NSString.caseInsensitiveCompare(_:))
+                ascending: direction.isAscending,
+                selector: selector.selector
             )
         )
         return self
     }
 
-    /// Appends a locale-aware, Finder-style string sort (`localizedStandardCompare:`).
+    /// Appends a sort descriptor for a typed entity key backed by a custom comparison closure.
     @discardableResult
-    public func sortLocalizedStandard(_ key: Root.EntityKeys, ascending: Bool = true) -> Self {
+    public func add(
+        _ key: Root.EntityKeys,
+        direction: FWSortDirection = .ascending,
+        comparator cmptr: @escaping Comparator
+    ) -> Self {
         sortDescriptors.append(
-            SD(
+            NSSortDescriptor(
                 key: key.keyPath,
-                ascending: ascending,
-                selector: #selector(NSString.localizedStandardCompare(_:))
+                ascending: direction.isAscending,
+                comparator: cmptr
             )
         )
         return self
@@ -134,12 +168,20 @@ extension FWSortDescriptorBuilder: Demoable {
     public func demo() {
         let builder = FWSortDescriptorBuilder<DemoSortUser>()
 
+        // Single & multi-key via typed keys + direction + selector
         let descriptors = builder
             .reset()
-            .sortLocalizedStandard(.name, ascending: true)
-            .sort(.age, ascending: false)
+            .add(.name, direction: .ascending, selector: .localizedStandard)
+            .add(.age, direction: .descending, selector: .default)
             .build()
 
-        _ = descriptors
+        // Single or multiple NSSortDescriptor passed to `add`
+        let extraDesc = NSSortDescriptor(key: DemoSortUser.EntityKeys.name.keyPath, ascending: false)
+        let combined = FWSortDescriptorBuilder<DemoSortUser>()
+            .add(extraDesc)
+            .add(descriptors)
+            .build()
+
+        _ = combined
     }
 }
