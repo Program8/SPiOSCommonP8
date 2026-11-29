@@ -50,7 +50,7 @@ public final class FWPredicateBuilder<Root: NSManagedObject & FWEntityKeysProvid
     @discardableResult
     public func q(
         not: Bool = false,
-        _ key: Root.FWEntityKeys,
+        key: Root.FWEntityKeys,
         _ operator: CP.Operator,
         _ value: Any?,
         options: CP.Options = [],
@@ -157,15 +157,15 @@ extension FWPredicateBuilder: Demoable {
         // Single NOT clause
         _ = try? builder
             .reset()
-            .q(not: true, .isStudent, .equalTo, true)
+            .q(not: true, key: .isStudent, .equalTo, true)
             .build()
 
         // Combined with AND
         _ = try? builder
             .reset()
-            .q(.age, .greaterThanOrEqualTo, 18)
+            .q(key: .age, .greaterThanOrEqualTo, 18)
             .and()
-            .q(not: true, .isStudent, .equalTo, true)
+            .q(not: true, key: .isStudent, .equalTo, true)
             .build()
     }
 }

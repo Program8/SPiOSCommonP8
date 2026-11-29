@@ -77,18 +77,6 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & FWEntityKeysPro
         return self
     }
 
-    @discardableResult
-    public func addSortDescriptor(_ descriptor: NSSortDescriptor) -> Self {
-        self.sortDescriptors.append(descriptor)
-        return self
-    }
-
-    @discardableResult
-    public func addSortDescriptors(_ descriptors: [NSSortDescriptor]) -> Self {
-        self.sortDescriptors.append(contentsOf: descriptors)
-        return self
-    }
-
     // MARK: - Pagination, Batching & Faulting
 
     @discardableResult
