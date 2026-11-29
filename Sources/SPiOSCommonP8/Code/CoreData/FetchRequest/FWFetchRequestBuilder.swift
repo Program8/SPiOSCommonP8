@@ -16,11 +16,11 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvi
 
     private var predicate: NSPredicate?
     private var sortDescriptors: [NSSortDescriptor] = []
-    private var fetchLimit: Int?
-    private var fetchOffset: Int?
-    private var fetchBatchSize: Int?
+    private var fetchLimit: Int = 0 // The default value is 0 in NSFetchRequest
+    private var fetchOffset: Int = 0 // The default value is 0 in NSFetchRequest
+    private var fetchBatchSize: Int = 0 // The default value is 0 in NSFetchRequest
     private var returnsObjectsAsFaults: Bool = true // The default value is true in NSFetchRequest
-    private var includesPendingChanges: Bool?
+    private var includesPendingChanges: Bool = true // The default value is true in NSFetchRequest
     private var relationshipKeyPathsForPrefetching: [String]?
     private var resultType: NSFetchRequestResultType
 
@@ -38,7 +38,6 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvi
         self.fetchRequest = fetchRequest
         self.resultType = resultType
         self.fetchRequest.resultType = resultType
-        self.fetchRequest.returnsObjectsAsFaults = returnsObjectsAsFaults
     }
 
     /// Resets all configured fetch options back to their defaults so the builder
@@ -47,11 +46,11 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvi
     public func reset() -> Self {
         predicate = nil
         sortDescriptors.removeAll()
-        fetchLimit = nil
-        fetchOffset = nil
-        fetchBatchSize = nil
+        fetchLimit = 0
+        fetchOffset = 0
+        fetchBatchSize = 0
         returnsObjectsAsFaults = true
-        includesPendingChanges = nil
+        includesPendingChanges = true
         relationshipKeyPathsForPrefetching = nil
         return self
     }
@@ -85,19 +84,19 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvi
     // MARK: - Pagination, Batching & Faulting
 
     @discardableResult
-    public func fetchLimit(_ limit: Int?) -> Self {
+    public func fetchLimit(_ limit: Int) -> Self {
         self.fetchLimit = limit
         return self
     }
 
     @discardableResult
-    public func fetchOffset(_ offset: Int?) -> Self {
+    public func fetchOffset(_ offset: Int) -> Self {
         self.fetchOffset = offset
         return self
     }
 
     @discardableResult
-    public func fetchBatchSize(_ batchSize: Int?) -> Self {
+    public func fetchBatchSize(_ batchSize: Int) -> Self {
         self.fetchBatchSize = batchSize
         return self
     }
@@ -109,7 +108,7 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvi
     }
 
     @discardableResult
-    public func includesPendingChanges(_ enabled: Bool?) -> Self {
+    public func includesPendingChanges(_ enabled: Bool) -> Self {
         self.includesPendingChanges = enabled
         return self
     }
@@ -126,13 +125,11 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & EntityKeysProvi
     public func build() -> NSFetchRequest<Root> {
         fetchRequest.predicate = predicate
         fetchRequest.sortDescriptors = sortDescriptors.isEmpty ? nil : sortDescriptors
-        fetchRequest.fetchLimit = fetchLimit ?? 0
-        fetchRequest.fetchOffset = fetchOffset ?? 0
-        fetchRequest.fetchBatchSize = fetchBatchSize ?? 0
+        fetchRequest.fetchLimit = fetchLimit
+        fetchRequest.fetchOffset = fetchOffset
+        fetchRequest.fetchBatchSize = fetchBatchSize
         fetchRequest.returnsObjectsAsFaults = returnsObjectsAsFaults
-        if let includesPendingChanges {
-            fetchRequest.includesPendingChanges = includesPendingChanges
-        }
+        fetchRequest.includesPendingChanges = includesPendingChanges
         fetchRequest.relationshipKeyPathsForPrefetching = relationshipKeyPathsForPrefetching
         fetchRequest.resultType = resultType
         return fetchRequest
