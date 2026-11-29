@@ -21,18 +21,13 @@ public protocol EntityKeysProvider {
 /// 3. **Predicate templates** (`$VARIABLE` expressions resolved via `withSubstitutionVariables(_:)`) — planned third.
 ///
 /// - Parameter Root: The Core Data entity class (`NSManagedObject` subclass) that
-///   owns the attributes referenced in each predicate clause. Constraining `Root`
-///   to `NSManagedObject` ensures the generated `NSPredicate` targets a Core Data
-///   managed object model/fetch request rather than an arbitrary non-Core Data
-///   Swift struct or plain class, and aligns with KVC / `#keyPath` attribute lookups.
-public final class FWPredicateBuilder<Root: NSManagedObject> {
+///   conforms to `EntityKeysProvider` so attribute references are type-checked via
+///   `Root.EntityKeys` rather than raw `String` keys.
+public final class FWPredicateBuilder<Root: NSManagedObject & EntityKeysProvider> {
 
     /// Shorthand alias for `NSComparisonPredicate`.
     public typealias CP = NSComparisonPredicate
 
-    // Constraining `Root: NSManagedObject` scopes this builder to Core Data entities,
-    // which support KVC/SQLite `NSPredicate` evaluation and `#keyPath(Entity.property)`
-    // references—unlike pure Swift value types or non-`NSManagedObject` classes.
     private var currentPredicate: NSPredicate?
     private var pendingJoin: NSCompoundPredicate.LogicalType?
 
@@ -47,13 +42,13 @@ public final class FWPredicateBuilder<Root: NSManagedObject> {
         return self
     }
 
-    /// Appends a comparison predicate clause using an Objective-C key path string
-    /// such as `#keyPath(CDUser.age)` to avoid hardcoded attribute strings.
+    /// Appends a comparison predicate clause using a strongly typed `Root.EntityKeys`
+    /// value rather than a raw string key path.
     ///
     /// - Parameters:
     ///   - not: When `true`, wraps this clause in `NSCompoundPredicate(type: .not, ...)`.
     ///     Defaults to `false`.
-    ///   - keyPath: Attribute key path (e.g., `#keyPath(User.age)`).
+    ///   - key: Strongly typed entity key (`Root.EntityKeys`).
     ///   - operator: Comparison operator to apply.
     ///   - value: Constant right-hand value to compare against.
     ///   - options: Comparison options such as `.caseInsensitive`. Defaults to `[]`.
@@ -62,13 +57,13 @@ public final class FWPredicateBuilder<Root: NSManagedObject> {
     @discardableResult
     public func q(
         not: Bool = false,
-        _ keyPath: String,
+        _ key: Root.EntityKeys,
         _ operator: CP.Operator,
         _ value: Any?,
         options: CP.Options = [],
         modifier: CP.Modifier = .direct
     ) throws -> Self {
-        let left = NSExpression(forKeyPath: keyPath)
+        let left = NSExpression(forKeyPath: key.keyPath)
         let right = NSExpression(forConstantValue: value)
 
         var nextPredicate: NSPredicate = CP(
@@ -79,7 +74,7 @@ public final class FWPredicateBuilder<Root: NSManagedObject> {
             options: options
         )
 
-        // Wrap only this comparison clause in NOT when requested. (NSCompoundPredicate.LogicalType)
+        // Wrap only this comparison clause in NOT when requested.
         if not {
             nextPredicate = NSCompoundPredicate(type: .not, subpredicates: [nextPredicate])
         }
@@ -139,32 +134,7 @@ public extension FWPredicateBuilder {
 }
 
 //══════════════════════════════════════
-// MARK: - Ext 2 - EntityKeysProvider
-//══════════════════════════════════════
-
-public extension FWPredicateBuilder where Root: EntityKeysProvider {
-    @discardableResult
-    func q(
-        not: Bool = false,
-        _ key: Root.EntityKeys,
-        _ operator: CP.Operator,
-        _ value: Any?,
-        options: CP.Options = [],
-        modifier: CP.Modifier = .direct
-    ) throws -> Self {
-        try q(
-            not: not,
-            key.keyPath,
-            `operator`,
-            value,
-            options: options,
-            modifier: modifier
-        )
-    }
-}
-
-//══════════════════════════════════════
-// MARK: - Ext 3 - Demo
+// MARK: - Ext 2 - Demo
 //══════════════════════════════════════
 
 private final class DemoUser: NSManagedObject, EntityKeysProvider {
