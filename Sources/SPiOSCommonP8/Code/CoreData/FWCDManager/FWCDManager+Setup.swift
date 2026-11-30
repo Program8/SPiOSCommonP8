@@ -11,28 +11,17 @@ public enum ContextType{
 }
 public class FWCDManager: FWLoggerDelegate {
     
-    @MainActor
-    public static let shared = FWCDManager()
-    
-    var container: NSPersistentContainer!
-    
-    private init() {}
-    
-    /// Loads a standard persistent container using a model file name.
-    public func setupCoreDataStack(coreDataModelFileName: String)async throws {
-        container = NSPersistentContainer(name: coreDataModelFileName)
-        try await loadPersistentStores()
-    }
-    
+    var container: NSPersistentContainer
+
     /// Loads a persistent container configured via a container builder.
-    public func setupCoreDataStack(builder: NSPersistentContainerBuilder)async throws {
+    public init(builder: NSPersistentContainerBuilder)async throws {
         container = builder.build()
         try await loadPersistentStores()
     }
     private func loadPersistentStores()async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Swift.Error>) in
             container.loadPersistentStores { [weak self] persistentStoreDescription, error in
-                guard let self = self else { return }
+                guard let self = self else { continuation.resume(throwing: Error.managerDeallocated); return }
                 
                 if let error = error {
                     self.mLogError(msg: "Failed to load persistent store: \(error.localizedDescription)")
@@ -69,4 +58,3 @@ public class FWCDManager: FWLoggerDelegate {
         }
     }
 }
-
