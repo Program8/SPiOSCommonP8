@@ -104,7 +104,7 @@ public class NSPersistentContainerBuilder {
     
     // MARK: - Build Execution
     
-    func build()throws -> NSPersistentContainer {
+    public func build()throws -> NSPersistentContainer {
         let container: NSPersistentContainer
         let managedObjectModel = try loadManagedObjectModel()
         
