@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24901" systemVersion="25F80" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithSwiftData="YES" userDefinedModelVersionIdentifier="">
+    <entity name="CD_IHome" representedClassName="CD_IHome" syncable="YES" codeGenerationType="class">
+        <attribute name="mAge" attributeType="Date" defaultDateTimeInterval="817644000" usesScalarValueType="NO"/>
+        <attribute name="mFirstName" attributeType="String" defaultValueString=""/>
+        <attribute name="mLastName_Optional" optional="YES" attributeType="String"/>
+        <attribute name="mNickName_Transient" transient="YES" attributeType="String"/>
+        <attribute name="mNo" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <relationship name="features" toMany="YES" deletionRule="Nullify" destinationEntity="CD_IHomeFeatures" inverseName="relationshipHome" inverseEntity="CD_IHomeFeatures"/>
+        <fetchedProperty name="fetchedProperty" optional="YES">
+            <fetchRequest name="fetchedPropertyFetchRequest" entity="CD_IHome"/>
+        </fetchedProperty>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="mNo"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CD_IHomeFeatures" representedClassName="CD_IHomeFeatures" syncable="YES" codeGenerationType="class">
+        <attribute name="feattureName" attributeType="String"/>
+        <relationship name="relationshipHome" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CD_IHome" inverseName="features" inverseEntity="CD_IHome"/>
+        <fetchedProperty name="fetchedPropertyAll" optional="YES">
+            <fetchRequest name="fetchedPropertyFetchRequest" entity="CD_IHomeFeatures"/>
+        </fetchedProperty>
+    </entity>
+</model>
