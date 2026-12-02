@@ -14,8 +14,8 @@ public class FWCDManager: FWLoggerDelegate {
     var container: NSPersistentContainer
 
     /// Loads a persistent container configured via a container builder.
-    public init(builder: NSPersistentContainerBuilder)async throws {
-        container = builder.build()
+    public init(container: NSPersistentContainer)async throws {
+        self.container = container
         try await loadPersistentStores()
     }
     private func loadPersistentStores()async throws {

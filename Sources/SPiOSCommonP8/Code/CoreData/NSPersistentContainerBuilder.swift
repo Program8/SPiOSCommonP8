@@ -8,10 +8,17 @@
 
 import CoreData
 
+public enum FileLocation {
+    case app
+    case swiftPackage
+    case custom(NSManagedObjectModel)
+}
+
 public class NSPersistentContainerBuilder {
     
     // Configuration properties
     private let modelName: String
+    private let fileLocation: FileLocation
     private var storeType: String = NSSQLiteStoreType
     private var storeURL: URL?
     private var shouldMigrateAutomatically: Bool = true
@@ -21,8 +28,9 @@ public class NSPersistentContainerBuilder {
     private var readOnly: Bool = false
     private var cloudKitContainerIdentifier: String?
     
-    public init(modelName: String) {
+    public init(modelName: String, fileLocation: FileLocation = .app) {
         self.modelName = modelName
+        self.fileLocation = fileLocation
     }
     
     // MARK: - Builder Methods
@@ -67,21 +75,49 @@ public class NSPersistentContainerBuilder {
         return self
     }
     
+    // MARK: - Model Loading
+    
+    private func loadManagedObjectModel()throws -> NSManagedObjectModel {
+        let bundle: Bundle
+        switch fileLocation {
+        case .app:
+            bundle = .main
+        case .swiftPackage:
+            bundle = .module
+        case .custom(let customModel):
+            return customModel
+        }
+        
+        let modelURL = bundle.url(forResource: modelName, withExtension: "momd")
+        ?? bundle.url(forResource: modelName, withExtension: "mom")
+        
+        if let url = modelURL, let model = NSManagedObjectModel(contentsOf: url) {
+            return model
+        }
+        
+        if let mergedModel = NSManagedObjectModel.mergedModel(from: [bundle]) {
+            return mergedModel
+        }
+        
+        throw FWError(message: "Failed to load NSManagedObjectModel '\(modelName)' from \(fileLocation).")
+    }
+    
     // MARK: - Build Execution
     
-     func build() -> NSPersistentContainer {
+    func build()throws -> NSPersistentContainer {
         let container: NSPersistentContainer
+        let managedObjectModel = try loadManagedObjectModel()
         
         // 1. Instantiate standard container or CloudKit container
         if let cloudKitID = cloudKitContainerIdentifier {
-            container = NSPersistentCloudKitContainer(name: modelName)
+            container = NSPersistentCloudKitContainer(name: modelName, managedObjectModel: managedObjectModel)
             
             // Configure CloudKit options if using NSPersistentCloudKitContainer
             let description = container.persistentStoreDescriptions.first ?? NSPersistentStoreDescription()
             description.cloudKitContainerOptions = NSPersistentCloudKitContainerOptions(containerIdentifier: cloudKitID)
             container.persistentStoreDescriptions = [description]
         } else {
-            container = NSPersistentContainer(name: modelName)
+            container = NSPersistentContainer(name: modelName, managedObjectModel: managedObjectModel)
         }
         
         // 2. Configure Store Description
