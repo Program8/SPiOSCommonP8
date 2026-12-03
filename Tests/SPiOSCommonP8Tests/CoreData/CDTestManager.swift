@@ -1,5 +1,5 @@
 import SPiOSCommonP8
-internal import CoreData
+import CoreData
 
 class CDTestManager:Demoable, FWLoggerDelegate {
      let fwCDManager:FWCDManager

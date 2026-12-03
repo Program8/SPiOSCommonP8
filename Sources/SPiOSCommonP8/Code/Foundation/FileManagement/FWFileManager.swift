@@ -112,7 +112,7 @@ public final class FWFileManager:Sendable,FWLoggerDelegate{
                 data = image.jpegData(compressionQuality: compressionQuality)
             } else {
                 let msg = "\(Msg.unsupportedExt) '\(fileExtension)'."
-                await self.mLogDefault(msg: msg)
+                 self.mLogDefault(msg: msg)
                 return .failure(.imageEncodingFailed(msg))
             }
             guard let data else {
@@ -136,10 +136,10 @@ public final class FWFileManager:Sendable,FWLoggerDelegate{
             let fileURL = dirURL.appendingPathComponent(finalName)
             do {
                 try data.write(to: fileURL, options: .atomic)
-                await self.mLogDefault(msg: "\(Msg.savedImageOk) \(finalName)")
+                 self.mLogDefault(msg: "\(Msg.savedImageOk) \(finalName)")
                 return .success(fileURL)
             } catch {
-                await self.mLogDefault(msg: "\(Msg.savedImageFail) \(error.localizedDescription)")
+                 self.mLogDefault(msg: "\(Msg.savedImageFail) \(error.localizedDescription)")
                 return .failure(.writeFailed(error.localizedDescription))
             }
         }.value
@@ -196,7 +196,7 @@ public final class FWFileManager:Sendable,FWLoggerDelegate{
             let ext = fileExtension.lowercased()
             guard ext == "png" || ext == "jpg" || ext == "jpeg" else {
                 let msg = "\(Msg.unsupportedExt) '\(fileExtension)'."
-                await self.mLogDefault(msg: msg)
+                 self.mLogDefault(msg: msg)
                 return .failure(.imageEncodingFailed(msg))
             }
             var dirURL = FileManager.default.urls(for: directory, in: .userDomainMask)[0]
@@ -206,13 +206,13 @@ public final class FWFileManager:Sendable,FWLoggerDelegate{
             let fileURL = dirURL.appendingPathComponent(name + "." + ext)
             guard FileManager.default.fileExists(atPath: fileURL.path) else {
                 let msg = "\(Msg.fileMissing): \(fileURL.path)"
-                await self.mLogDefault(msg: msg)
+                 self.mLogDefault(msg: msg)
                 return .failure(.writeFailed(msg))
             }
             guard let data = try? Data(contentsOf: fileURL),
                   let image = UIImage(data: data) else {
                 let msg = "\(Msg.loadImageFailed): \(fileURL.path)"
-                await self.mLogDefault(msg: msg)
+                 self.mLogDefault(msg: msg)
                 return .failure(.writeFailed(msg))
             }
             self.mLogDefault(msg: "\(Msg.fetchedImageOk): \(name).\(fileExtension)")
@@ -245,7 +245,7 @@ public final class FWFileManager:Sendable,FWLoggerDelegate{
         var isDir: ObjCBool = false
         guard fm.fileExists(atPath: targetURL.path, isDirectory: &isDir), isDir.boolValue else {
             // Folder does not exist or is not a directory → log and return true
-            await mLogDefault(msg: "\(Msg.dirNotDirectory): \(targetURL.path)")
+             mLogDefault(msg: "\(Msg.dirNotDirectory): \(targetURL.path)")
             return true
         }
 
@@ -254,10 +254,10 @@ public final class FWFileManager:Sendable,FWLoggerDelegate{
                                                       includingPropertiesForKeys: nil,
                                                       options: [.skipsHiddenFiles])
             let isEmpty = contents.isEmpty
-            await mLogDefault(msg: "Directory check at \(targetURL.path) → \(isEmpty ? "Empty" : "Not Empty")")
+             mLogDefault(msg: "Directory check at \(targetURL.path) → \(isEmpty ? "Empty" : "Not Empty")")
             return isEmpty
         } catch {
-            await mLogDefault(msg: "\(Msg.readDirFailed): \(error.localizedDescription)")
+             mLogDefault(msg: "\(Msg.readDirFailed): \(error.localizedDescription)")
             return true
         }
     }
@@ -278,10 +278,10 @@ public final class FWFileManager:Sendable,FWLoggerDelegate{
                 let contents = try fm.contentsOfDirectory(at: targetURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
                 let fileCount = contents.count
                 try fm.removeItem(at: targetURL)
-                await self.mLogDefault(msg: "Deleted directory: \(targetURL.path) with \(fileCount) files")
+                 self.mLogDefault(msg: "Deleted directory: \(targetURL.path) with \(fileCount) files")
                 return .success(fileCount)
             } catch {
-                await self.mLogDefault(msg: "Failed to delete directory: \(error.localizedDescription)")
+                 self.mLogDefault(msg: "Failed to delete directory: \(error.localizedDescription)")
                 return .failure(.writeFailed("Failed to delete directory: \(error.localizedDescription)"))
             }
         }.value

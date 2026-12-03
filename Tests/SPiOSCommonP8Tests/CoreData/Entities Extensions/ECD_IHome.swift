@@ -5,9 +5,8 @@
 //  Created by Vijay Sachan on 15/11/26.
 //
 
+import CoreData
 import SPiOSCommonP8
-internal import CoreData
-
 
 extension CD_IHome: FWEntityKeysProvider {
     public enum FWEntityKeys: String, CaseIterable, FWEntityKey {
@@ -43,10 +42,11 @@ extension CD_IHome{
     }
     
     static func mReadAllRecords(context:NSManagedObjectContext) throws ->[CD_IHome]{
-        let request=CD_IHome.fetchRequest()
-        request.returnsObjectsAsFaults=true
-        let result=try FWCDManager.shared.fetch(for: request, context: context)
-        return result
+//        let request=CD_IHome.fetchRequest()
+//        request.returnsObjectsAsFaults=true
+//        let result=try FWCDManager.shared.fetch(for: request, context: context)
+//        return result
+        []
     }
     
     

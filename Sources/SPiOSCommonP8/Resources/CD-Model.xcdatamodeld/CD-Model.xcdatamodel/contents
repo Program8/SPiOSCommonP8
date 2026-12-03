@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24901" systemVersion="25F80" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithSwiftData="YES" userDefinedModelVersionIdentifier="">
-    <entity name="CD_IHome" representedClassName="CD_IHome" syncable="YES" codeGenerationType="class">
+    <entity name="CD_IHome" representedClassName="CD_IHome" syncable="YES">
         <attribute name="mAge" attributeType="Date" defaultDateTimeInterval="817644000" usesScalarValueType="NO"/>
         <attribute name="mFirstName" attributeType="String" defaultValueString=""/>
         <attribute name="mLastName_Optional" optional="YES" attributeType="String"/>
@@ -16,7 +16,7 @@
             </uniquenessConstraint>
         </uniquenessConstraints>
     </entity>
-    <entity name="CD_IHomeFeatures" representedClassName="CD_IHomeFeatures" syncable="YES" codeGenerationType="class">
+    <entity name="CD_IHomeFeatures" representedClassName="CD_IHomeFeatures" syncable="YES">
         <attribute name="feattureName" attributeType="String"/>
         <relationship name="relationshipHome" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CD_IHome" inverseName="features" inverseEntity="CD_IHome"/>
         <fetchedProperty name="fetchedPropertyAll" optional="YES">

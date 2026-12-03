@@ -10,7 +10,7 @@ import CoreData
 
 public extension FWCDManager {
     
-    public func context(for type: ContextType) -> NSManagedObjectContext {
+    func context(for type: ContextType) -> NSManagedObjectContext {
         switch type {
         case .viewContext:
             return container.viewContext
@@ -18,10 +18,10 @@ public extension FWCDManager {
             return container.newBackgroundContext()
         }
     }
-    public func fetch<T: NSManagedObject>(for request: NSFetchRequest<T>, context: NSManagedObjectContext) throws -> [T] {
+    func fetch<T: NSManagedObject>(for request: NSFetchRequest<T>, context: NSManagedObjectContext) throws -> [T] {
         return try context.fetch(request)
     }
-    public func save(context:NSManagedObjectContext)throws{
+    func save(context:NSManagedObjectContext)throws{
         if context.hasChanges {
             try context.save()
         }

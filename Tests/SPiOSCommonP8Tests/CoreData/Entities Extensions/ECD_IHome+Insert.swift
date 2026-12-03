@@ -5,7 +5,7 @@
 //  Created by Vijay Sachan on 23/11/26.
 //
 
-internal import CoreData
+import CoreData
 import Foundation
 
 extension CD_IHome {
