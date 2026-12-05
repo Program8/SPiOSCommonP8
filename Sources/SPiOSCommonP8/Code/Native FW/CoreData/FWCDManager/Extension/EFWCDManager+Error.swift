@@ -1,5 +1,5 @@
 //
-//  FWCDManager+Error.swift
+//  EFWCDManager+Error.swift
 //  SPiOSCommonP8
 //
 //  Created by Vijay Sachan on 30/11/26.

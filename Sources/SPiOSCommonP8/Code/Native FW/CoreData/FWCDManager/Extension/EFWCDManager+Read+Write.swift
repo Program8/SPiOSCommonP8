@@ -1,5 +1,5 @@
 //
-//  FWCDManager+Read+Write.swift
+//  EFWCDManager+Read+Write.swift
 //  SPiOSCommonP8
 //
 //  Created by Vijay Sachan on 13/11/26.

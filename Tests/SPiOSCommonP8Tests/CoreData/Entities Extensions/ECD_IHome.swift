@@ -24,7 +24,7 @@ extension CD_IHome: FWEntityKeysProvider {
             case .mLastName_Optional: return #keyPath(CD_IHome.mLastName_Optional)
             case .mNickName_Transient: return #keyPath(CD_IHome.mNickName_Transient)
             case .mNo: return #keyPath(CD_IHome.mNo)
-            case .features: return #keyPath(CD_IHome.features)
+            case .features: return #keyPath(CD_IHome.relationshipFeatures)
             }
         }
     }
