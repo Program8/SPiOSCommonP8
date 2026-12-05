@@ -30,25 +30,6 @@ extension CD_IHome: FWEntityKeysProvider {
     }
 }
 extension CD_IHome{
-    static func mFetchHomeWithMaxMNo(context:NSManagedObjectContext)throws -> CD_IHome? {
-        let fetchRequest = CD_IHome.fetchRequest()
-        // Sort by mNo in descending order so the highest value comes first
-        fetchRequest.sortDescriptors = [NSSortDescriptor(key: "mNo", ascending: false)]
-        
-        // Limit the result to only the top 1 record
-        fetchRequest.fetchLimit = 1
-        let results = try context.fetch(fetchRequest)
-        return results.first
-    }
-    
-    static func mReadAllRecords(context:NSManagedObjectContext) throws ->[CD_IHome]{
-//        let request=CD_IHome.fetchRequest()
-//        request.returnsObjectsAsFaults=true
-//        let result=try FWCDManager.shared.fetch(for: request, context: context)
-//        return result
-        []
-    }
-    
     
     public override var description: String{
         let na = "N/A"
@@ -58,19 +39,5 @@ extension CD_IHome{
         let nickNameText = mNickName_Transient ?? na
         
         return "mNo=\(mNo), mAge=\(ageText), mFirstName=\(firstNameText), mLastName_Optional=\(lastNameText), mNickName_Transient=\(nickNameText)"
-    }
-}
-//══════════════════════════════════════
-// MARK: - Predicate
-//══════════════════════════════════════
-
-extension CD_IHome{
-    
-    func fetchNames(searchText:String) -> [String] {
-        let request=CD_IHome.fetchRequest()
-        request.predicate
-        
-        let val=#keyPath(CD_IHome.mNo)
-        return []
     }
 }
