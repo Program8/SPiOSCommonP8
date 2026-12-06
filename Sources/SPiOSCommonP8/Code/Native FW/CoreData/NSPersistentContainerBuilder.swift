@@ -140,11 +140,11 @@ public class NSPersistentContainerBuilder {
         description.shouldMigrateStoreAutomatically = shouldMigrateAutomatically
         description.shouldInferMappingModelAutomatically = shouldInferMapping
         description.isReadOnly = readOnly
-        
-        // Enable WAL mode for SQLite databases to optimize concurrency
-        if storeType == NSSQLiteStoreType && enableWALPragma {
-            description.setOption(true as NSNumber, forKey: NSSQLitePragmasOption)
-        }
+        // ❌ Commented code because when used with NSPersistentContainerBuilder(modelName: "CD-Model",fileLocation: .swiftPackage) .It crashed in @Test
+//        // Enable WAL mode for SQLite databases to optimize concurrency
+//        if storeType == NSSQLiteStoreType && enableWALPragma {
+//            description.setOption(true as NSNumber, forKey: NSSQLitePragmasOption)
+//        }
         
         container.persistentStoreDescriptions = [description]
         
