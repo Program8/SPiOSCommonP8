@@ -1,26 +1,31 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24901" systemVersion="25F80" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithSwiftData="YES" userDefinedModelVersionIdentifier="">
-    <entity name="CD_IHome" representedClassName="CD_IHome" syncable="YES">
+    <entity name="CDDepartment" representedClassName="CDDepartment" syncable="YES">
+        <attribute name="name" attributeType="String" defaultValueString=""/>
+        <relationship name="employees" optional="YES" toMany="YES" deletionRule="Deny" destinationEntity="CDEmployee" inverseName="department" inverseEntity="CDEmployee"/>
+        <fetchedProperty name="fetchedPropertyAll" optional="YES">
+            <fetchRequest name="fetchedPropertyFetchRequest" entity="CDDepartment"/>
+        </fetchedProperty>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="name"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="CDEmployee" representedClassName="CDEmployee" syncable="YES">
         <attribute name="mAge" attributeType="Date" defaultDateTimeInterval="817644000" usesScalarValueType="NO"/>
-        <attribute name="mFirstName" attributeType="String" defaultValueString=""/>
+        <attribute name="mFirstName" attributeType="String"/>
         <attribute name="mLastName_Optional" optional="YES" attributeType="String"/>
         <attribute name="mNickName_Transient" transient="YES" attributeType="String"/>
         <attribute name="mNo" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
-        <relationship name="relationshipFeatures" toMany="YES" deletionRule="Nullify" destinationEntity="CD_IHomeFeatures" inverseName="relationshipHome" inverseEntity="CD_IHomeFeatures"/>
+        <relationship name="department" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CDDepartment" inverseName="employees" inverseEntity="CDDepartment"/>
         <fetchedProperty name="fetchedProperty" optional="YES">
-            <fetchRequest name="fetchedPropertyFetchRequest" entity="CD_IHome"/>
+            <fetchRequest name="fetchedPropertyFetchRequest" entity="CDEmployee"/>
         </fetchedProperty>
         <uniquenessConstraints>
             <uniquenessConstraint>
                 <constraint value="mNo"/>
             </uniquenessConstraint>
         </uniquenessConstraints>
-    </entity>
-    <entity name="CD_IHomeFeatures" representedClassName="CD_IHomeFeatures" syncable="YES">
-        <attribute name="featureName" optional="YES" attributeType="String"/>
-        <relationship name="relationshipHome" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CD_IHome" inverseName="relationshipFeatures" inverseEntity="CD_IHome"/>
-        <fetchedProperty name="fetchedPropertyAll" optional="YES">
-            <fetchRequest name="fetchedPropertyFetchRequest" entity="CD_IHomeFeatures"/>
-        </fetchedProperty>
     </entity>
 </model>
