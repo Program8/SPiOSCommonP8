@@ -50,7 +50,7 @@ public final class FWPredicateBuilder<Root: NSManagedObject & FWEntityAttributeK
     @discardableResult
     public func q(
         not: Bool = false,
-        key: Root.FWEntityKeys,
+        key: Root.AttributeKeys,
         _ operator: CP.Operator,
         _ value: Any?,
         options: CP.Options = [],
@@ -135,7 +135,7 @@ private final class DemoUser: NSManagedObject, FWEntityAttributeKeys {
     @NSManaged var age: Int
     @NSManaged var isStudent: Bool
 
-    enum FWEntityKeys: String, CaseIterable, FWEntityKey {
+    enum AttributeKeys: String, CaseIterable, FWEntityKey {
         case name
         case age
         case isStudent

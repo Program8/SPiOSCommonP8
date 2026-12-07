@@ -84,7 +84,7 @@ public final class FWSortDescriptorBuilder<Root: NSManagedObject & FWEntityAttri
     /// Appends a sort descriptor for a typed entity key using `FWSortDirection` and `FWSortSelector`.
     @discardableResult
     public func add(
-        _ key: Root.FWEntityKeys,
+        _ key: Root.AttributeKeys,
         direction: FWSortDirection = .ascending,
         selector: FWSortSelector = .default
     ) -> Self {
@@ -101,7 +101,7 @@ public final class FWSortDescriptorBuilder<Root: NSManagedObject & FWEntityAttri
     /// Appends a sort descriptor for a typed entity key backed by a custom comparison closure.
     @discardableResult
     public func add(
-        _ key: Root.FWEntityKeys,
+        _ key: Root.AttributeKeys,
         direction: FWSortDirection = .ascending,
         comparator cmptr: @escaping Comparator
     ) -> Self {
@@ -137,7 +137,7 @@ private final class DemoSortUser: NSManagedObject, FWEntityAttributeKeys {
     @NSManaged var name: String
     @NSManaged var age: Int
 
-    enum FWEntityKeys: String, CaseIterable, FWEntityKey {
+    enum AttributeKeys: String, CaseIterable, FWEntityKey {
         case name
         case age
 
@@ -160,7 +160,7 @@ extension FWSortDescriptorBuilder: Demoable {
             .add(.age, direction: .descending, selector: .default)
             .build()
 
-        let extraDesc = NSSortDescriptor(key: DemoSortUser.FWEntityKeys.name.keyPath, ascending: false)
+        let extraDesc = NSSortDescriptor(key: DemoSortUser.AttributeKeys.name.keyPath, ascending: false)
         let combined = FWSortDescriptorBuilder<DemoSortUser>()
             .add([extraDesc])
             .add(descriptors)

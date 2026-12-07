@@ -7,9 +7,9 @@
 import SPiOSCommonP8
 extension CDEmployee {
     static func deleteAllRecords(_ cdManager:FWCDManager) throws{
-        let fetchRequestBuilder = FWFetchRequestBuilder(fetchRequest: CDEmployee.fetchRequest())
+        let fetchRequestBuilder = FWFetchRequestBuilder<CDEmployee>()
         let ctx=cdManager.context(for: .backgroundContext)
-        var result=try cdManager.fetch(for: fetchRequestBuilder.build(), context:ctx)
+        var result=try cdManager.fetch(for: fetchRequestBuilder.buildManagedObjectRequest(), context:ctx)
         result=result.compactMap{
             //$0.department = nil
             $0.mNickName_Transient = "😆"

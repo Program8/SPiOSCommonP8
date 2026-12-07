@@ -25,6 +25,34 @@ public protocol FWEntityAttributeKeys {
 public protocol FWEntityRelationshipKeys {
     associatedtype RelationshipKeys: RawRepresentable & FWEntityKey where RelationshipKeys.RawValue == String
 }
+/// A typed key path to an attribute reached through a relationship.
+/// We donot want to hardcode key like `employees.mFirstName` for`NSFetchRequestResult type NSDictionary`
+/// Example: select an employee's first name through a department's `employees` relationship:
+/// ```swift
+/// let key = FWRelationshipEntityAttributeKey<CDDepartment, CDEmployee>(.employees, .mFirstName)
+/// let request = FWFetchRequestBuilder<CDDepartment>().buildDictionaryRequest(
+///     relationshipAttributesToFetch: [FWAnyRelationshipEntityAttributeKey(key)]
+/// )
+/// ```
+public struct FWRelationshipEntityAttributeKey<Root: FWEntityRelationshipKeys, Target: FWEntityAttributeKeys>: FWEntityKey {
+    public let keyPath: String
+
+    public init(
+        _ relationship: Root.RelationshipKeys,
+        _ attribute: Target.AttributeKeys
+    ) {
+        self.keyPath = "\(relationship.keyPath).\(attribute.keyPath)"
+    }
+}
+public struct FWAnyRelationshipEntityAttributeKey<Root: FWEntityRelationshipKeys> {
+    public let keyPath: String
+
+    public init<Target: FWEntityAttributeKeys>(
+        _ relationshipKeyPath: FWRelationshipEntityAttributeKey<Root, Target>
+    ) {
+        self.keyPath = relationshipKeyPath.keyPath
+    }
+}
 
 /// A fluent builder for constructing `NSFetchRequest` instances for Core Data entities
 /// conforming to `FWEntityName`, `FWEntityAttributeKeys`, and `FWEntityRelationshipKeys`
@@ -38,7 +66,6 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & FWCDEntity> {
     private var fetchBatchSize: Int = 0 // The default value is 0 in NSFetchRequest
     private var returnsObjectsAsFaults: Bool = true // The default value is true in NSFetchRequest
     private var includesPendingChanges: Bool = true // The default value is true in NSFetchRequest
-    private var relationshipKeyPathsForPrefetching: [String]?
 
     /// Initializes the builder for a Core Data entity.
     public init() {}
@@ -54,7 +81,6 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & FWCDEntity> {
         fetchBatchSize = 0
         returnsObjectsAsFaults = true
         includesPendingChanges = true
-        relationshipKeyPathsForPrefetching = nil
         return self
     }
 
@@ -104,22 +130,6 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & FWCDEntity> {
         return self
     }
 
-    /// Configures relationship key paths to prefetch when the fetch request executes.
-    ///
-    /// Passing relationship keys lets Core Data batch-fetch related objects in a single extra
-    /// query instead of firing separate fault-fulfillment queries per object, helping avoid
-    /// N+1 query overhead. Only keys from `Root.RelationshipKeys` are accepted at compile
-    /// time, preventing accidental use of plain attribute keys.
-    ///
-    /// - Parameter keys: Relationship keys from `Root.RelationshipKeys` to prefetch, or `nil`
-    ///   to clear previously configured prefetch paths.
-    /// - Returns: `self` for fluent chaining.
-    @discardableResult
-    public func prefetchingRelationships(_ keys: [Root.RelationshipKeys]?) -> Self {
-        self.relationshipKeyPathsForPrefetching = keys?.map(\.keyPath)
-        return self
-    }
-
     // MARK: - Build
 
     private func configureCommonOptions<Result: NSFetchRequestResult>(
@@ -134,7 +144,6 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & FWCDEntity> {
         request.fetchBatchSize = fetchBatchSize
         request.returnsObjectsAsFaults = returnsObjectsAsFaults
         request.includesPendingChanges = includesPendingChanges
-        request.relationshipKeyPathsForPrefetching = relationshipKeyPathsForPrefetching
         request.propertiesToFetch = propertiesToFetch?.map(\.keyPath)
         request.resultType = resultType
         return request
@@ -145,15 +154,19 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & FWCDEntity> {
     /// - Parameter propertiesToFetch: Optional properties to populate initially on returned
     ///   `NSManagedObject` instances; accessing unrequested properties later triggers fault
     ///   fulfillment for those remaining attributes.
+    /// - Parameter prefetchingRelationships: Relationship keys to prefetch with the request.
     public func buildManagedObjectRequest(
-        propertiesToFetch: [Root.AttributeKeys]? = nil
+        propertiesToFetch: [Root.AttributeKeys]? = nil,
+        prefetchingRelationships: [Root.RelationshipKeys]? = nil
     ) -> NSFetchRequest<Root> {
         let request = NSFetchRequest<Root>(entityName: Root.entityName)
-        return configureCommonOptions(
+        _ = configureCommonOptions(
             request,
             resultType: .managedObjectResultType,
             propertiesToFetch: propertiesToFetch
         )
+        request.relationshipKeyPathsForPrefetching = prefetchingRelationships?.map(\.keyPath)
+        return request
     }
 
     /// Builds an `NSFetchRequest<NSManagedObjectID>` for `.managedObjectIDResultType`.
@@ -171,22 +184,33 @@ public final class FWFetchRequestBuilder<Root: NSManagedObject & FWCDEntity> {
     /// Builds an `NSFetchRequest<NSDictionary>` for `.dictionaryResultType`, returning each
     /// fetched record as a dictionary instead of a managed object.
     ///
-    /// - Parameter propertiesToFetch: Keys from `Root.AttributeKeys` controlling the dictionary
+    /// - Parameters:
+    ///   - propertiesToFetch: Keys from `Root.AttributeKeys` controlling the dictionary
     ///   projection:
     ///   - **Specified keys:** Includes only those attributes or expressions as keys in each
     ///     returned `NSDictionary`.
     ///   - **`nil` or empty:** Does not restrict the dictionary keys upfront; Core Data may
     ///     return empty/minimal entries or fall back to its default projection behavior rather
     ///     than loading all attributes, so pass keys explicitly when projecting specific fields.
+    ///   - relationshipAttributesToFetch: Attribute keys on related entities to include, wrapped
+    ///     in `FWAnyRelationshipEntityAttributeKey` so different relationship target types can
+    ///     be combined in one request.
     public func buildDictionaryRequest(
-        propertiesToFetch: [Root.AttributeKeys]? = nil
+        propertiesToFetch: [Root.AttributeKeys]? = nil,
+        relationshipAttributesToFetch: [FWAnyRelationshipEntityAttributeKey<Root>]? = nil
     ) -> NSFetchRequest<NSDictionary> {
         let request = NSFetchRequest<NSDictionary>(entityName: Root.entityName)
-        return configureCommonOptions(
+        _ = configureCommonOptions(
             request,
             resultType: .dictionaryResultType,
             propertiesToFetch: propertiesToFetch
         )
+
+        if propertiesToFetch != nil || relationshipAttributesToFetch != nil {
+            request.propertiesToFetch = (propertiesToFetch?.map(\.keyPath) ?? [])
+                + (relationshipAttributesToFetch?.map(\.keyPath) ?? [])
+        }
+        return request
     }
 
     /// Builds an `NSFetchRequest<NSNumber>` for `.countResultType`.
