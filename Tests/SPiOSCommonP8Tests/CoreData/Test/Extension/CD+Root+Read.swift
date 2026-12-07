@@ -17,11 +17,10 @@ extension CDRootTest.Read: FWTypeName {
     }
     @Test
     func readEmployeeName() async throws{
-        try await CDTestManager.shared.peformOperationWithSetupAndInsert{ cdManager in
-            let fetchRequestBuilder = FWFetchRequestBuilder(fetchRequest: CDEmployee.fetchRequest(),propertiesToFetch: [.mFirstName])
-            let result=try cdManager.fetch(for: fetchRequestBuilder.build(), context: cdManager.context(for: .backgroundContext))
-            print(result.compactMap{$0.mFirstName})
-//            print("Data deleted = \(await cdManager.deleteAllData().totalDeleted)")
-        }
+        let cdManager=try await CDTestManager.shared.cdManagerWithSetupDeleteAndInsert
+        let fetchRequestBuilder = FWFetchRequestBuilder(fetchRequest: CDEmployee.fetchRequest())
+        let ctx=cdManager.context(for: .backgroundContext)
+        let result=try cdManager.fetch(for: fetchRequestBuilder.build(), context:ctx)
+        print(result.compactMap{$0.mFirstName})
     }
 }

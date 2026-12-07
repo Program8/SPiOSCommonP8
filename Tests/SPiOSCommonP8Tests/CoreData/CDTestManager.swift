@@ -3,10 +3,14 @@ import CoreData
 
 actor CDTestManager:FWLoggerDelegate{
     static let shared:CDTestManager = CDTestManager()
-    private var initializationTask: Task<Void, Error>? // Using `Void` instead of `FWCDManager` because compile error occurs ❌ "Type 'FWCDManager' does not conform to the 'Sendable' protocol"
+    /**
+     Point 1: Using `Void` instead of `FWCDManager` because compile error occurs ❌ "Type 'FWCDManager' does not conform to the 'Sendable' protocol"
+     Point 2: `FWCDManager`now conform to the 'Sendable' protocol but find out why `Point 1` error occurs
+     */
+    private var initializationTask: Task<Void, Error>?
     private var fwCDManager: FWCDManager!
     private init() {}
-    var coreDataManagerWithSetupAndInsert: FWCDManager {
+    var cdManagerWithSetupDeleteAndInsert: FWCDManager {
         get async throws {
             if let fwCDManager {
                 return fwCDManager
@@ -18,8 +22,9 @@ actor CDTestManager:FWLoggerDelegate{
             }
             
             let task = Task {
-                let manager = try await setup()
-                try await insert(manager)
+                let manager = try await setup() // 1.
+                try CDEmployee.deleteAllRecords(manager) // 2.
+                try await insert(manager)// 3.
                 fwCDManager = manager
                 return Void()
             }
@@ -28,15 +33,6 @@ actor CDTestManager:FWLoggerDelegate{
             try await task.value
             return fwCDManager
         }
-    }
-    /**
-     Implemented this method because we get compiler error , when we try to use below code from other classes
-     let cdManager=try await CDTestManager.shared.setup() // ❌ Non-Sendable 'FWCDManager'-typed result can not be returned from actor-isolated instance method 'setup()' to nonisolated context
-     or
-     try await CDTestManager.shared.coreDataManagerWithSetupAndInsert // ❌ Non-Sendable type 'FWCDManager' of property 'coreDataManagerWithSetupAndInsert' cannot exit actor-isolated context
-     */
-    func peformOperationWithSetupAndInsert(_ action: (FWCDManager) throws -> Void) async throws {
-        try action(try await coreDataManagerWithSetupAndInsert)
     }
     func setup() async throws -> FWCDManager{
         let builder=NSPersistentContainerBuilder(modelName: "CD-Model",fileLocation: .swiftPackage)

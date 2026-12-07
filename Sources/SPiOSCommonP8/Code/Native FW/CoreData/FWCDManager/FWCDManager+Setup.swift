@@ -9,9 +9,9 @@ import CoreData
 public enum ContextType{
     case viewContext,backgroundContext
 }
-public final class FWCDManager: FWLoggerDelegate {
+public final class FWCDManager: FWLoggerDelegate,Sendable {
     
-    var container: NSPersistentContainer
+    let container: NSPersistentContainer
 
     /// Loads a persistent container configured via a container builder.
     public init(container: NSPersistentContainer)async throws {

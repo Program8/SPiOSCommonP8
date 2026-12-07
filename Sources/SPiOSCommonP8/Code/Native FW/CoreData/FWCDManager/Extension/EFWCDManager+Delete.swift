@@ -25,6 +25,10 @@ extension FWCDManager{
             """
         }
     }
+    /**
+     1. This will delete records only when delete rule is satisfied else below type of error will occur
+     "Caught error: Error Domain=NSCocoaErrorDomain Code=134060 "A Core Data error occurred." UserInfo={Reason=Delete rule is not supported for batch deletes, Relationship=CDDepartment.employees}"
+     */
     @discardableResult
         public func deleteAllData() async throws -> DeleteAllSummary {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<DeleteAllSummary, Swift.Error>) in
