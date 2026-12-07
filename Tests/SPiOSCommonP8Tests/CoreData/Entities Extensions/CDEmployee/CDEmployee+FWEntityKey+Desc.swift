@@ -8,14 +8,15 @@
 import CoreData
 import SPiOSCommonP8
 
-extension CDEmployee: FWEntityKeysProvider {
-    public enum FWEntityKeys: String, CaseIterable, FWEntityKey {
+extension CDEmployee: FWCDEntity {
+    public static var entityName: String { "CDEmployee" }
+
+    public enum AttributeKeys: String, CaseIterable, FWEntityKey {
         case mAge
         case mFirstName
         case mLastName_Optional
         case mNickName_Transient
         case mNo
-        case department
 
         public var keyPath: String {
             switch self {
@@ -24,6 +25,17 @@ extension CDEmployee: FWEntityKeysProvider {
             case .mLastName_Optional: return #keyPath(CDEmployee.mLastName_Optional)
             case .mNickName_Transient: return #keyPath(CDEmployee.mNickName_Transient)
             case .mNo: return #keyPath(CDEmployee.mNo)
+            }
+        }
+    }
+
+    /// Relationship-only keys accepted by `prefetchingRelationships(_:)`.
+    /// Attribute keys such as `mFirstName` intentionally do not appear here.
+    public enum RelationshipKeys: String, CaseIterable, FWEntityKey {
+        case department
+
+        public var keyPath: String {
+            switch self {
             case .department: return #keyPath(CDEmployee.department)
             }
         }

@@ -58,7 +58,7 @@ public enum FWSortSelector {
 /// - Parameter Root: The Core Data entity class (`NSManagedObject` subclass) that
 ///   conforms to `EntityKeysProvider` so attribute references are type-checked via
 ///   `Root.EntityKeys` rather than raw `String` keys.
-public final class FWSortDescriptorBuilder<Root: NSManagedObject & FWEntityKeysProvider> {
+public final class FWSortDescriptorBuilder<Root: NSManagedObject & FWEntityAttributeKeys> {
 
     private var sortDescriptors: [NSSortDescriptor] = []
 
@@ -133,7 +133,7 @@ public final class FWSortDescriptorBuilder<Root: NSManagedObject & FWEntityKeysP
 // MARK: - Ext 1 - Demo
 //══════════════════════════════════════
 
-private final class DemoSortUser: NSManagedObject, FWEntityKeysProvider {
+private final class DemoSortUser: NSManagedObject, FWEntityAttributeKeys {
     @NSManaged var name: String
     @NSManaged var age: Int
 

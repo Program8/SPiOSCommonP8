@@ -2,7 +2,7 @@
 //  CDDepartment+CoreDataProperties.swift
 //  SPiOSCommonP8
 //
-//  Created by Vijay Sachan on 06/12/26.
+//  Created by Vijay Sachan on 07/12/26.
 //
 //
 
@@ -19,6 +19,7 @@ extension CDDepartment {
     }
 
     @NSManaged public var name: String?
+    @NSManaged public var city: String?
     @NSManaged public var employees: NSSet?
 
 }

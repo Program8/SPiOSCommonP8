@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24901" systemVersion="25F80" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithSwiftData="YES" userDefinedModelVersionIdentifier="">
     <entity name="CDDepartment" representedClassName="CDDepartment" syncable="YES">
+        <attribute name="city" optional="YES" attributeType="String" defaultValueString="Please set"/>
         <attribute name="name" attributeType="String" defaultValueString=""/>
         <relationship name="employees" optional="YES" toMany="YES" deletionRule="Deny" destinationEntity="CDEmployee" inverseName="department" inverseEntity="CDEmployee"/>
         <fetchedProperty name="fetchedPropertyAll" optional="YES">

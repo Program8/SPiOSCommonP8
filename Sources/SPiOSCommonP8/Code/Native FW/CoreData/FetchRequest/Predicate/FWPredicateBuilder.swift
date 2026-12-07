@@ -16,7 +16,7 @@ import CoreData
 /// - Parameter Root: The Core Data entity class (`NSManagedObject` subclass) that
 ///   conforms to `EntityKeysProvider` so attribute references are type-checked via
 ///   `Root.EntityKeys` rather than raw `String` keys.
-public final class FWPredicateBuilder<Root: NSManagedObject & FWEntityKeysProvider> {
+public final class FWPredicateBuilder<Root: NSManagedObject & FWEntityAttributeKeys> {
 
     /// Shorthand alias for `NSComparisonPredicate`.
     public typealias CP = NSComparisonPredicate
@@ -130,7 +130,7 @@ public extension FWPredicateBuilder {
 // MARK: - Ext 2 - Demo
 //══════════════════════════════════════
 
-private final class DemoUser: NSManagedObject, FWEntityKeysProvider {
+private final class DemoUser: NSManagedObject, FWEntityAttributeKeys {
     @NSManaged var name: String
     @NSManaged var age: Int
     @NSManaged var isStudent: Bool
