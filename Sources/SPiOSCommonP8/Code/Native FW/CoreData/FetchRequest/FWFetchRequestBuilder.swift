@@ -38,8 +38,8 @@ public struct FWRelationshipEntityAttributeKey<Root: FWEntityRelationshipKeys, T
     public let keyPath: String
 
     public init(
-        _ relationship: Root.RelationshipKeys,
-        _ attribute: Target.AttributeKeys
+        relationship: Root.RelationshipKeys,
+        attribute: Target.AttributeKeys
     ) {
         self.keyPath = "\(relationship.keyPath).\(attribute.keyPath)"
     }

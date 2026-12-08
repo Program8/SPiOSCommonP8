@@ -21,6 +21,13 @@ public extension FWCDManager {
     func fetch<T: NSManagedObject>(for request: NSFetchRequest<T>, context: NSManagedObjectContext) throws -> [T] {
         return try context.fetch(request)
     }
+    func fetchDictionary(
+        for request: NSFetchRequest<NSDictionary>,
+        context: NSManagedObjectContext
+    ) throws -> [[String: Any]] {
+        let results = try context.fetch(request)
+        return results.compactMap { $0 as? [String: Any] }
+    }
     func save(context:NSManagedObjectContext)throws{
         if context.hasChanges {
             try context.save()

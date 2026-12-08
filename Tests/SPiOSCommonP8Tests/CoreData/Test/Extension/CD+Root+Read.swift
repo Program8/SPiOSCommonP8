@@ -33,23 +33,49 @@ extension CDRootTest.Read: FWTypeName {
      */
     @Test
     func fetchEmployeeAndDepartmentNames() async throws {
-        let cdManager=try await CDTestManager.shared.cdManagerWithSetupDeleteAndInsert
-        let context=cdManager.context(for: .backgroundContext)
-        let request = NSFetchRequest<NSDictionary>(entityName: "CDEmployee")
-        request.resultType = .dictionaryResultType
-        request.propertiesToFetch = ["mFirstName", "mLastName_Optional", "department.name"]
+        let cdManager = try await CDTestManager.shared.cdManagerWithSetupDeleteAndInsert
+        let context = cdManager.context(for: .backgroundContext)
+        let fetchRequestBuilder = FWFetchRequestBuilder<CDEmployee>()
 
-        let rows = try context.fetch(request)
-         let tupleArray=rows.map { dict in
-            let first = (dict["mFirstName"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let last = (dict["mLastName_Optional"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let fullName = [first, last].filter { !$0.isEmpty }.joined(separator: " ")
+        // Attributes
+        let mFirstName = CDEmployee.AttributeKeys.mFirstName
+        let mLastName_Optional = CDEmployee.AttributeKeys.mLastName_Optional
 
-            let departmentName = (dict["department.name"] as? String) ?? "N/A"
-            return (employeeName: fullName.isEmpty ? "N/A" : fullName, departmentName: departmentName)
+        // Relationship
+        let departmentNameKey = FWRelationshipEntityAttributeKey<CDEmployee, CDDepartment>(
+            relationship: .department,
+            attribute: .name
+        )
+
+        let request = fetchRequestBuilder.buildDictionaryRequest(
+            propertiesToFetch: [mFirstName, mLastName_Optional],
+            relationshipAttributesToFetch: [.init(departmentNameKey)]
+        )
+
+        let rows = try cdManager.fetchDictionary(for: request, context: context)
+        let tupleArray = rows.map { dict in
+            let first = dict.fwCDValue(for: mFirstName, as: String.self)?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            var inferredLast:String? = dict.fwCDValue(for: mLastName_Optional)
+            inferredLast = inferredLast?.trimmingCharacters(in: .whitespacesAndNewlines)
+                
+            let fullName = [first, inferredLast ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+
+            let departmentName = dict.fwCDValue(
+                for: departmentNameKey,
+                as: String.self,
+                default: "N/A"
+            )
+
+            return (
+                employeeName: fullName.isEmpty ? "N/A" : fullName,
+                departmentName: departmentName
+            )
         }
+
         for (employeeName, departmentName) in tupleArray.shuffled() {
             print("\t\(employeeName) ---- \(departmentName)")
         }
     }
 }
+
